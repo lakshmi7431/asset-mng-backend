@@ -1,7 +1,7 @@
 from typing import Optional, List
-from uuid import UUID
-from pydantic import BaseModel, EmailStr
-from datetime import datetime
+#from uuid import UUID
+from pydantic import BaseModel, EmailStr,field_serializer
+from datetime import datetime,date
 
 
 class RoleBase(BaseModel):
@@ -23,7 +23,7 @@ class RoleUpdate(BaseModel):
 
 
 class RoleRead(RoleBase):
-    id: UUID
+    id: str
 
     model_config = {
         "from_attributes": True
@@ -36,12 +36,12 @@ class UserBase(BaseModel):
     email: EmailStr
     number: str
 
-    role_name: Optional[str] = None
-    organization_name: Optional[str] = None
+    role_name:str
+    organization_name: str
 
     is_super_user: Optional[bool] = False
     is_active: Optional[bool] = True
-
+    # print("at userBase")
     model_config = {
         "from_attributes": True
     }
@@ -49,7 +49,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
-
+    # print("at user")    
 
 class UserUpdate(BaseModel):
     first_name: Optional[str] = None
@@ -58,14 +58,14 @@ class UserUpdate(BaseModel):
     number: Optional[str] = None
 
     role_name: Optional[str] = None
-    organization_name: Optional[str] = None
-
+    organization_id: Optional[str] = None
+    #organization_name:Optional[str]=None
     is_super_user: Optional[bool] = None
     is_active: Optional[bool] = None
-
+    
 
 class UserRead(BaseModel):
-    id: UUID
+    id: str
     first_name: str
     last_name: str
     email: EmailStr
@@ -74,12 +74,19 @@ class UserRead(BaseModel):
     is_super_user: bool
     is_active: bool
 
-    role: Optional[RoleRead] = None
-    organization_name: Optional[str] = None
+    # store just the role identifier; the nested RoleRead type would expect an object
+    # role_id: Optional[str] = None
+    role_name: Optional[str] = None
+    organization_id: Optional[str] = None
+   
 
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
+    @field_serializer("created_at", "updated_at")
+    def serialize_date(self, value):
+        return value.date() if value else None  
+    #print(organization_id,"at userread schema")
     model_config = {
         "from_attributes": True
     }
@@ -100,3 +107,15 @@ class LoginResponse(BaseModel):
     model_config = {
         "from_attributes": True
     }
+
+class LoginRequest(BaseModel):
+    email: EmailStr      
+    password: str
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "email": "john@example.com",
+                "password": "John@1234"
+            }
+        }

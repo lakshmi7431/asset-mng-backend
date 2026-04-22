@@ -1,0 +1,4 @@
+model_id,serial_number,purchase_date,warranty_expiry,current_status,org_name
+19,MOUSE-001,2026-04-13,2027-04-13,active,sakshi
+20,KEYBOARD-001,2026-04-10,2027-04-10,active,sakshi
+21,MONITOR-001,2026-04-01,2028-04-01,inactive,sakshi
