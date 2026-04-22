@@ -37,7 +37,7 @@ async def create_organization(db: Session, org_data: OrganizationCreate):
         raise CustomException(*org_exceptions.ORGANIZATION_CREATION_FAILED)
 
 
-async def get_organization(db: Session, org_id: uuid.UUID):
+async def get_organization(db: Session, org_id: str):
     """Get organization by ID"""
     try:
         org = db.query(organizations.Organization).filter(
@@ -68,7 +68,7 @@ async def get_organizations(db: Session):
         raise CustomException(*org_exceptions.FAILED_TO_GET_ORGANIZATIONS)
 
 
-async def update_organization(db: Session, org_id: uuid.UUID, update_data: OrganizationUpdate):
+async def update_organization(db: Session, org_id: str, update_data: OrganizationUpdate):
     """Update organization (SuperAdmin only)"""
     try:
         org = await get_organization(db, org_id)
@@ -88,7 +88,7 @@ async def update_organization(db: Session, org_id: uuid.UUID, update_data: Organ
         raise CustomException(*org_exceptions.ORGANIZATION_UPDATE_FAILED)
 
 
-async def delete_organization(db: Session, org_id: uuid.UUID):
+async def delete_organization(db: Session, org_id: str):
     """Soft delete organization (SuperAdmin only)"""
     try:
         org = await get_organization(db, org_id)

@@ -10,7 +10,7 @@ from apps.organizations.schemas import (
 from apps.organizations.services import (
     create_organization, get_organization, get_organizations, update_organization, delete_organization
 )
-from apps.users.dependencies import superadmin_only
+from apps.users.dependencies import superadmin_only,admin_or_superadmin_required
 
 from models.users import User
 from utils.schemas import BaseResponseSchema, BaseResponseListSchema
@@ -27,7 +27,7 @@ router = APIRouter(
 async def create_organization_endpoint(
     org_in: OrganizationCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(superadmin_only())
+    current_user: User = Depends(admin_or_superadmin_required())
 ):
     organization = await create_organization(db, org_in)
     return BaseResponseSchema(
@@ -40,7 +40,7 @@ async def create_organization_endpoint(
 @router.get("/", response_model=BaseResponseListSchema[OrganizationRead], summary="List All Organizations")
 async def list_organizations_endpoint(
     db: Session = Depends(get_db),
-    current_user: User = Depends(superadmin_only())
+    current_user: User = Depends(admin_or_superadmin_required())
 ):
     organizations = await get_organizations(db)
     return BaseResponseListSchema(
@@ -52,7 +52,7 @@ async def list_organizations_endpoint(
 
 @router.get("/{org_id}", response_model=BaseResponseSchema[OrganizationRead], summary="Get Organization By ID")
 async def get_organization_endpoint(
-    org_id: UUID,
+    org_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(superadmin_only())
 ):
@@ -66,7 +66,7 @@ async def get_organization_endpoint(
 
 @router.patch("/{org_id}", response_model=BaseResponseSchema[OrganizationRead], summary="Update Organization (SuperAdmin Only)")
 async def update_organization_endpoint(
-    org_id: UUID,
+    org_id: str,
     org_in: OrganizationUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(superadmin_only())
@@ -81,7 +81,7 @@ async def update_organization_endpoint(
 
 @router.delete("/{org_id}", response_model=BaseResponseSchema[None], summary="Delete Organization (SuperAdmin Only)")
 async def delete_organization_endpoint(
-    org_id: UUID,
+    org_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(superadmin_only())
 ):
@@ -91,3 +91,5 @@ async def delete_organization_endpoint(
         message="Organization deleted successfully",
         data=None
     )
+
+

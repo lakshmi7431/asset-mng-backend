@@ -1,12 +1,14 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
+from settings import *
 import os
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
 
+DATABASE_URL = "mysql+pymysql://root:Lakshmi123%40@localhost:3306/assetm"
+#DATABASE_URL = "mysql+pymysql://root:Lakshmi123%40@localhost:3306/todo_db"
 
 engine = create_engine(
     DATABASE_URL,
@@ -33,9 +35,14 @@ def get_db():
     Usage: db: Session = Depends(get_db)
     """
     db = SessionLocal()
+    
     try:
         yield db
     finally:
         db.close()
 
 
+   
+# from passlib.context import CryptContext
+# pwd = CryptContext(schemes=["argon2"], deprecated="auto")
+# print(pwd.hash("sa1"))

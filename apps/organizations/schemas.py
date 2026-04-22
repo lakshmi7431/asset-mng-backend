@@ -20,7 +20,7 @@ class OrganizationUpdate(BaseModel):
 
 
 class OrganizationRead(OrganizationBase):
-    id: UUID
+    id: str
     is_active: bool
     created_at: datetime
     updated_at: Optional[datetime] = None

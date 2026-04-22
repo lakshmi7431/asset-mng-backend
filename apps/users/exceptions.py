@@ -68,7 +68,11 @@ CANNOT_DELETE_OTHER_ORG_USER = (
     StatusType.ERROR.value,
     "Cannot delete user from another organization",
 )
-
+ASSET_NOT_FOUND=(
+    status.HTTP_400_BAD_REQUEST,
+    StatusType.ERROR.value,
+    "Asset not found",
+)
 
 ROLE_NOT_FOUND = (
     status.HTTP_404_NOT_FOUND,
@@ -93,6 +97,7 @@ ROLE_UPDATE_FAILED = (
     StatusType.ERROR.value,
     "Failed to update role",
 )
+
 
 ROLE_DELETE_FAILED = (
     status.HTTP_400_BAD_REQUEST,
