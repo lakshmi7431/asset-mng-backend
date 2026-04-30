@@ -119,7 +119,7 @@ class OSUpdate(UpdateBase):
 
 class LicenseUpdate(UpdateBase):
     type: Literal["license"]
-    license_id: int
+    #license_id: int
     license_key: str
     software_name: str
     version: float
@@ -155,6 +155,7 @@ class AssetBase(BaseModel):
     purchase_date: date
     warranty_expiry: date
     current_status: str
+    asset_type: str
     # asset_id:int
     # model_id: int
     # serial_number: Optional[str] = None
@@ -199,6 +200,7 @@ class AssetOut(AssetBase):
 class AssetManagementBase(BaseModel):
     asset_id: int
     user_id: UUID
+    
     action_type: Optional[str] = None
     assigned_date: Optional[datetime.datetime] = None
     return_date: Optional[datetime.datetime] = None

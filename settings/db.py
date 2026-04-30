@@ -7,7 +7,7 @@ import os
 load_dotenv()
 
 
-DATABASE_URL = "mysql+pymysql://root:Lakshmi123%40@localhost:3306/assetm"
+DATABASE_URL = "mysql+pymysql://root:your_password@localhost:3306/assetm"
 #DATABASE_URL = "mysql+pymysql://root:Lakshmi123%40@localhost:3306/todo_db"
 
 engine = create_engine(

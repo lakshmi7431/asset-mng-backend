@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException, status,FastAPI
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from uuid import UUID
 
 from settings.db import get_db
@@ -69,7 +69,7 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user = db.query(User).filter(
+    user = db.query(User).options(joinedload(User.role), joinedload(User.organization)).filter(
         User.email == email,
         User.is_removed == False
     ).first()
@@ -80,9 +80,9 @@ async def get_current_user(
             detail="Invalid authentication",
             headers={"WWW-Authenticate": "Bearer"},
         )
-
+    # print(user,"at the dependencies")
     return user
-    
+
 
 def admin_or_superadmin_required():
     async def checker(current_user: User = Depends(get_current_user)):
@@ -90,9 +90,9 @@ def admin_or_superadmin_required():
         if current_user.is_super_user:
             return current_user
             
-        if current_user.role and current_user.role.name.lower() in ["admin", "superadmin"]:
+        if current_user.role and current_user.role.name.lower() in ["admin", "superadmin","Admin","SuperAdmin"]:
             return current_user
-       
+            print(current_user,"at the dependency")
         raise HTTPException(
             
             status_code=status.HTTP_403_FORBIDDEN,
@@ -111,7 +111,8 @@ def superadmin_only():
             current_user.role and current_user.role.name.lower() == "superadmin"
         ):
             return current_user
-            print(current_user)
+            #print(current_user,"at the dependency")
+            # print(current_user)
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only superadmin can perform this action"
@@ -125,7 +126,7 @@ def admin_only():
 
         if current_user.role and current_user.role.name.lower() == "admin":
             return current_user
-
+            #print(current_user,"at the dependency")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required"

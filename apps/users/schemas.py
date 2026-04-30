@@ -11,19 +11,44 @@ class RoleBase(BaseModel):
 class RoleCreate(RoleBase):
     """
     Schema for creating a role
+    organization_id: Optional - if None, creates a global role (SuperAdmin only)
     """
-    pass
-
+    #organization_id: Optional[str] = None
+    organization_name: Optional[str] = None
+    # print(organization_id,"at rolecreate schema")
 
 class RoleUpdate(BaseModel):
     """
     Schema for updating a role
     """
     name: Optional[str] = None
+    organization_id: Optional[str] = None
 
 
 class RoleRead(RoleBase):
     id: str
+    organization_id: Optional[str] = None
+    organization_name: Optional[str] = None 
+
+    model_config = {
+        "from_attributes": True
+    }
+
+
+class OrganizationInfo(BaseModel):
+    """Organization info for SuperAdmin role display"""
+    id: str
+    name: str
+
+    model_config = {
+        "from_attributes": True
+    }
+
+
+class RoleReadWithOrg(RoleBase):
+    """Role with organization details - for SuperAdmin only"""
+    id: str
+    organizations: List[OrganizationInfo] = []
 
     model_config = {
         "from_attributes": True

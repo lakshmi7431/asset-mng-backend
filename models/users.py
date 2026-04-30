@@ -28,7 +28,7 @@ class User(Base, BaseMixin):
     #print("at user table")
     #role_id = Column(UUID(as_uuid=True), ForeignKey("roles.id", ondelete="SET NULL"))
     #role_id = Column(String(50), ForeignKey("roles.name"))
-    role_id = Column(String(36), ForeignKey("roles.id", ondelete="SET NULL"), nullable=True,name="fk_user_role")
+    role_id = Column(String(36), ForeignKey("assetm.roles.id", ondelete="SET NULL"), nullable=True,name="fk_user_role")
     role = relationship("Role", backref="users")
     
 

@@ -42,13 +42,27 @@ async def create_user(db: Session, user_data, current_user):
         if not user_data.role_name:
             raise CustomException(*user_exceptions.ROLE_REQUIRED)
 
+        # Determine which organization context to use
+        target_org = None
+        if current_user.is_super_user:
+            # SuperAdmin can create users for any organization
+            if user_data.organization_name:
+                target_org = db.query(organizations.Organization).filter(
+                    organizations.Organization.name.ilike(user_data.organization_name),
+                    organizations.Organization.is_removed == False
+                ).first()
+        else:
+            # Organization admins can only create users for their own organization
+            target_org = current_user.organization
+        
+        # Get role for the target organization
         role = db.query(roles.Role).filter(
             roles.Role.name.ilike(user_data.role_name),
-            
-            roles.Role.is_removed == False
+            roles.Role.is_removed == False,
+            # Filter by organization_id - matches the target organization or global roles (NULL)
+            (roles.Role.organization_id == (target_org.id if target_org else None)) |
+            (roles.Role.organization_id == None)  # Global roles available to all
         ).first()
-        # print(role,"at services current user")
-        #role = db.query(Role).filter(Role.name == user_data.role_name).first()
 
         if not role:
             raise CustomException(*user_exceptions.ROLE_NOT_FOUND)
@@ -68,17 +82,8 @@ async def create_user(db: Session, user_data, current_user):
         ).first()
         if existing_number:
             raise CustomException(*user_exceptions.USER_NUMBER_ALREADY_EXISTS)
-        print(user_data.organization_name,"at services current user")
         
-        organization = None
-        
-        organization = current_user.organization
-        print(organization, "← is admin's organization None?")
-        if user_data.organization_name:
-                organization = db.query(organizations.Organization).filter(
-                   organizations.Organization.name.ilike(user_data.organization_name),
-                   organizations.Organization.is_removed == False
-            ).first()
+        organization = target_org
         # Default organization from current user
 # organization = current_user.organization
 
@@ -352,11 +357,12 @@ async def get_current_user(
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
         org_id = payload.get("org_id")
+        # role_name = payload.get("role_name")
         if email is None:
             raise credentials_exception
     except JWTError:
         raise credentials_exception
-
+    
     user = (
         db.query(User)
         .options(joinedload(User.role))          # eagerly load the Role row
@@ -369,10 +375,10 @@ async def get_current_user(
 
     # Attach role_name as a plain attribute for easy access downstream
     user.role_name = user.role.name if user.role else None
-    user.org_id 
-    print(user.role_name,"at the get_current_user")
+    
+    print(user,"at the get_current_user at services")
     return user
-
+    
 # ---------------- ROLE ---------------- #
 
 async def get_role(role_id: uuid.UUID, db: Session):
@@ -400,23 +406,71 @@ async def get_role(role_id: uuid.UUID, db: Session):
 #         raise CustomException(*user_exceptions.ROLE_CREATION_FAILED)
 
 
-async def create_role(db: Session, role_data):
+async def create_role(db: Session, role_data, current_user=None):
+    """
+    Create a role.
+    - SuperAdmin can create global roles (organization_id=None) or org-specific roles
+    - Organization admins can only create roles for their organization
+    """
     try:
-        new_role = roles.Role(name=role_data.name.lower())
+        organization_id = role_data.organization_id
+        
+        # Authorization check
+        if current_user and not current_user.is_super_user:
+            # Non-superadmin can only create roles for their own organization
+            if organization_id and organization_id != current_user.organization_id:
+                raise CustomException(*user_exceptions.UNAUTHORIZED_ACCESS)
+            organization_id = current_user.organization_id
+        
+        # Validate organization exists if specified
+        if organization_id:
+            org = db.query(organizations.Organization).filter(
+                organizations.Organization.id == organization_id,
+                organizations.Organization.is_removed == False
+            ).first()
+            if not org:
+                raise CustomException(*user_exceptions.ORGANIZATION_NOT_FOUND)
+        
+        new_role = roles.Role(
+            name=role_data.name.lower(),
+            organization_id=organization_id
+        )
         db.add(new_role)
         db.commit()
         db.refresh(new_role)
         return new_role
 
+    except CustomException:
+        db.rollback()
+        raise
     except SQLAlchemyError as e:
         db.rollback()
-        print("REAL ERROR:", repr(e))   # 👈 ADD THIS
-        raise
+        print("ROLE CREATION ERROR:", repr(e))
+        raise CustomException(*user_exceptions.ROLE_CREATION_FAILED)
 
-async def get_roles(db: Session):
-    return db.query(roles.Role).filter(
-        roles.Role.is_removed == False
-    ).all()
+async def get_roles(db: Session, current_user=None):
+    """
+    Get roles based on user permission level:
+    - SuperAdmin: All roles (global + all organizations)
+    - Organization users: Only roles for their organization
+    """
+    if not current_user:
+        # No user context - return only active roles
+        return db.query(roles.Role).filter(
+            roles.Role.is_removed == False
+        ).all()
+    
+    if current_user.is_super_user:
+        # SuperAdmin gets all roles
+        return db.query(roles.Role).filter(
+            roles.Role.is_removed == False
+        ).all()
+    else:
+        # Organization users get roles for their organization only
+        return db.query(roles.Role).filter(
+            roles.Role.organization_id == current_user.organization_id,
+            roles.Role.is_removed == False
+        ).all()
 
 
 async def update_role(db: Session, role_id: uuid.UUID, update_data):
@@ -430,7 +484,7 @@ async def update_role(db: Session, role_id: uuid.UUID, update_data):
             print(role,key,value,"at setter method")
         print(role,"at update role services")
         print(role.name," before refresh")
-        print(db)
+        db
         db.commit()
         # print(role,"after commit")
         db.refresh(role)

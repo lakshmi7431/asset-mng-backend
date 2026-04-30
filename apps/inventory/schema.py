@@ -110,7 +110,7 @@ class os(BaseUpdate):
 class license(BaseUpdate):
     type:Literal["license"]="license"
     asset_id:int
-    license_id:int
+    #license_id:int
     license_key:str
     softeware_name:str
     version:float

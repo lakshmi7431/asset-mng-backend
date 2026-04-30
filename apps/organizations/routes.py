@@ -27,7 +27,7 @@ router = APIRouter(
 async def create_organization_endpoint(
     org_in: OrganizationCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(admin_or_superadmin_required())
+    current_user: User = Depends(superadmin_only())
 ):
     organization = await create_organization(db, org_in)
     return BaseResponseSchema(
@@ -40,7 +40,7 @@ async def create_organization_endpoint(
 @router.get("/", response_model=BaseResponseListSchema[OrganizationRead], summary="List All Organizations")
 async def list_organizations_endpoint(
     db: Session = Depends(get_db),
-    current_user: User = Depends(admin_or_superadmin_required())
+    current_user: User = Depends(superadmin_only())
 ):
     organizations = await get_organizations(db)
     return BaseResponseListSchema(

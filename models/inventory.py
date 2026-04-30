@@ -45,7 +45,7 @@
 #         primary_key=True
 #     )
 
-#     asset: Mapped["Assets"] = relationship()
+#     #
 #     cpu_processor: Mapped[Optional[str]] = mapped_column(String(100))
 #     ram_gb: Mapped[Optional[str]] = mapped_column(String(20))
 #     storage_size: Mapped[Optional[str]] = mapped_column(String(50))
@@ -227,6 +227,7 @@
 from typing import Optional, List
 import datetime
 import decimal
+from datetime import timezone
 
 from sqlalchemy import (
     ForeignKey,
@@ -235,13 +236,14 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
-    TIMESTAMP,
+    TIMESTAMP,DateTime,
     Text,
-    text
+    text,Column
 )
 
 from sqlalchemy.dialects.mysql import BIGINT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import func
 from uuid import UUID
 from .base import Base
 from .users import User
@@ -279,44 +281,59 @@ from sqlalchemy.dialects.mysql import BINARY
 #         back_populates="asset",
 #         cascade="all, delete"
 #     )
+# class Assets(Base):
+#     __tablename__ = "assets"
+#     __table_args__ = {"schema": "assetm"}
+
+#     asset_id: Mapped[int] = mapped_column(
+#         BIGINT,
+#         primary_key=True,
+#         autoincrement=True
+#     )
+
+#     model_id: Mapped[int] = mapped_column(Integer, nullable=False)
+
+#     serial_number: Mapped[Optional[str]] = mapped_column(
+#         String(100),
+#         unique=True
+#     )
+#     org_id: Mapped[Optional[str]] = mapped_column(
+#     String(36),
+#     ForeignKey("assetm.organizations.id"),  # ← expects the org's ID
+# )
+#     purchase_date: Mapped[Optional[datetime.date]] = mapped_column(Date)
+
+#     warranty_expiry: Mapped[Optional[datetime.date]] = mapped_column(Date)
+#     asset_type: Mapped[Optional[str]] = mapped_column(String(50)) 
+#     current_status: Mapped[str] = mapped_column(
+#         String(20),
+#         server_default=text("'Available'")
+#     )
+#     organization: Mapped[Optional["Organization"]] = relationship(
+#         "Organization", back_populates="assets"
+#     )
+
+
+    # history: Mapped[List["AssetManagement"]] = relationship(
+    #     back_populates="asset",
+    #     cascade="all, delete"
+    # )
 class Assets(Base):
     __tablename__ = "assets"
     __table_args__ = {"schema": "assetm"}
 
-    asset_id: Mapped[int] = mapped_column(
-        BIGINT,
-        primary_key=True,
-        autoincrement=True
-    )
-
-    model_id: Mapped[int] = mapped_column(Integer, nullable=False)
-
-    serial_number: Mapped[Optional[str]] = mapped_column(
-        String(100),
-        unique=True
-    )
-    org_id: Mapped[Optional[str]] = mapped_column(
-    String(36),
-    ForeignKey("assetm.organizations.id"),  # ← expects the org's ID
-)
+    asset_id: Mapped[int] = mapped_column(BIGINT, primary_key=True, autoincrement=True)
+    model_id: Mapped[int] = mapped_column(Integer, nullable=False)  # ✅ plain int, validated in API
+    asset_type: Mapped[Optional[str]] = mapped_column(String(50))
+    serial_number: Mapped[Optional[str]] = mapped_column(String(100), unique=True)
+    org_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("assetm.organizations.id"))
     purchase_date: Mapped[Optional[datetime.date]] = mapped_column(Date)
-
     warranty_expiry: Mapped[Optional[datetime.date]] = mapped_column(Date)
+    current_status: Mapped[str] = mapped_column(String(20), server_default=text("'Available'"))
 
-    current_status: Mapped[str] = mapped_column(
-        String(20),
-        server_default=text("'Available'")
-    )
-    organization: Mapped[Optional["Organization"]] = relationship(
-        "Organization", back_populates="assets"
-    )
-
-
-    history: Mapped[List["AssetManagement"]] = relationship(
-        back_populates="asset",
-        cascade="all, delete"
-    )
-
+    organization: Mapped[Optional["Organization"]] = relationship("Organization", back_populates="assets")
+    history: Mapped[List["AssetManagement"]] = relationship(back_populates="asset", cascade="all, delete")
+    audit_logs: Mapped[List["AuditLog"]] = relationship(back_populates="asset", cascade="all, delete")
 
 
 class Laptop(Base):
@@ -324,9 +341,8 @@ class Laptop(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     cpu_processor: Mapped[Optional[str]] = mapped_column(String(100))
@@ -334,15 +350,14 @@ class Laptop(Base):
     storage_size: Mapped[Optional[str]] = mapped_column(String(50))
     gpu_model: Mapped[Optional[str]] = mapped_column(String(100))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 class Monitor(Base):
     __tablename__ = 'monitor'
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     # monitor_id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -354,10 +369,9 @@ class Desktop(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
-    )
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
+    )  
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     cpu_processor: Mapped[Optional[str]] = mapped_column(String(100))
     ram_gb: Mapped[Optional[str]] = mapped_column(String(20))
@@ -365,7 +379,7 @@ class Desktop(Base):
     gpu_model: Mapped[Optional[str]] = mapped_column(String(100))
     mac_address: Mapped[Optional[str]] = mapped_column(String(17), unique=True)
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class Keyboard(Base):
@@ -373,16 +387,15 @@ class Keyboard(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        # name="fasset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
 
     connection_type: Mapped[Optional[str]] = mapped_column(String(20))
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     material: Mapped[Optional[str]] = mapped_column(String(50))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class Mouse(Base):
@@ -390,15 +403,14 @@ class Mouse(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
 
     connection_type: Mapped[Optional[str]] = mapped_column(String(20))
     brand: Mapped[Optional[str]] = mapped_column(String(30))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class Printer(Base):
@@ -406,26 +418,25 @@ class Printer(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
 
     vendor: Mapped[Optional[str]] = mapped_column(String(30))
     ip_address: Mapped[Optional[str]] = mapped_column(String(45))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class Router(Base):
     __tablename__ = "router"
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
-        BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
-    )
+            BIGINT,
+            ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
+            name="asset_id",
+            primary_key=True
+        )
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     hostname: Mapped[Optional[str]] = mapped_column(String(100))
     ip_address: Mapped[Optional[str]] = mapped_column(String(45))
@@ -434,7 +445,7 @@ class Router(Base):
     ports_count: Mapped[Optional[int]] = mapped_column(Integer)
     location_room: Mapped[Optional[str]] = mapped_column(String(100))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class Server(Base):
@@ -442,9 +453,8 @@ class Server(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     hostname: Mapped[Optional[str]] = mapped_column(String(100))
@@ -453,7 +463,7 @@ class Server(Base):
     mac_address: Mapped[Optional[str]] = mapped_column(String(17))
     ports_count: Mapped[Optional[int]] = mapped_column(Integer)
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class Wifi(Base):
@@ -461,9 +471,8 @@ class Wifi(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     hostname: Mapped[Optional[str]] = mapped_column(String(100))
@@ -473,7 +482,7 @@ class Wifi(Base):
     ports_count: Mapped[Optional[int]] = mapped_column(Integer)
     location_room: Mapped[Optional[str]] = mapped_column(String(100))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 
@@ -483,9 +492,8 @@ class LaptopCharger(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
 
     connection_type: Mapped[str] = mapped_column(String(20))
@@ -497,7 +505,7 @@ class LaptopCharger(Base):
     compatibility_size: Mapped[Optional[int]] = mapped_column(Integer)
     material: Mapped[Optional[str]] = mapped_column(String(15))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class LaptopStand(Base):
@@ -505,16 +513,15 @@ class LaptopStand(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
 
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     compatibility_size: Mapped[Optional[int]] = mapped_column(Integer)
     material: Mapped[Optional[str]] = mapped_column(String(50))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 
@@ -524,12 +531,11 @@ class License(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     #vendor: Mapped[Optional[str]] = mapped_column(String(50))
-    license_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    #license_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     license_key: Mapped[str] = mapped_column(String(50), nullable=False)
     software_name: Mapped[Optional[str]] = mapped_column(String(50))
     version: Mapped[Optional[decimal.Decimal]] = mapped_column(DECIMAL(10, 2))
@@ -539,9 +545,11 @@ class License(Base):
 class Os(Base):
     __tablename__ = "os"
     __table_args__ = {"schema": "assetm"}
-    asset_id: Mapped[int] = mapped_column(BIGINT,ForeignKey("assetm.assets.asset_id",ondelete="CASCADE"),
-                                       name="asset_id",
-                                       primary_key=True)
+    asset_id: Mapped[int] = mapped_column(
+        BIGINT,
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
+    )
     name: Mapped[str] = mapped_column(String(20))
     license_type: Mapped[str] = mapped_column(String(20))
     license_key: Mapped[str] = mapped_column(String(30))
@@ -554,16 +562,15 @@ class NetworkCables(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     #brand: Mapped[Optional[str]] = mapped_column(String(30))
     wattage: Mapped[Optional[str]] = mapped_column(String(20))
     cable_type: Mapped[Optional[str]] = mapped_column(String(20))
     length_meters: Mapped[Optional[decimal.Decimal]] = mapped_column(DECIMAL(5, 2))
 
-    asset: Mapped["Assets"] = relationship()
+    #
 
 
 class NetworkSwitch(Base):
@@ -571,9 +578,8 @@ class NetworkSwitch(Base):
     __table_args__ = {"schema": "assetm"}
     asset_id: Mapped[int] = mapped_column(
         BIGINT,
-        ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
-        name="asset_id",
-        primary_key=True
+        primary_key=True,
+        autoincrement=True   # ✅ its own PK, no FK
     )
     brand: Mapped[Optional[str]] = mapped_column(String(30))
     hostname: Mapped[Optional[str]] = mapped_column(String(100))
@@ -583,7 +589,7 @@ class NetworkSwitch(Base):
     ports_count: Mapped[Optional[int]] = mapped_column(Integer)
     location_room: Mapped[Optional[str]] = mapped_column(String(100))
 
-    asset: Mapped["Assets"] = relationship()
+    # #
 
 
 
@@ -597,7 +603,6 @@ class AssetManagement(Base):
         ForeignKey("assetm.assets.asset_id", ondelete="CASCADE"),
         nullable=False
     )
-    print(asset_id,"at the asset management table")
     # employee_id: Mapped[int] = mapped_column(Integer, nullable=False)
     user_id: Mapped[str] = mapped_column(
     String(36),
@@ -615,3 +620,19 @@ class AssetManagement(Base):
     notes: Mapped[Optional[str]] = mapped_column(Text)
 
     asset: Mapped["Assets"] = relationship(back_populates="history")
+
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    __table_args__ = {"schema": "assetm"}
+
+    id          = Column(Integer, primary_key=True, index=True)
+    asset_id    = Column(BIGINT, ForeignKey("assetm.assets.asset_id"), nullable=False)
+    action      = Column(String(50), nullable=False)   # "CREATED" | "UPDATED" | "ASSIGNED"
+    changed_by  = Column(String(255), nullable=False)   # username or user_id
+    before_data = Column(Text, nullable=True)      # JSON string of old state
+    after_data  = Column(Text, nullable=True)      # JSON string of new state
+    timestamp   = Column(DateTime, default=func.now())
+
+    asset = relationship("Assets", back_populates="audit_logs")
