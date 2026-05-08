@@ -4,8 +4,8 @@
 # import models   
 
 # target_metadata = Base.metadata
-from .users import *
-from .roles import *
-from .organizations import *
+# from .users import *
+# from .roles import *
+# from .organizations import *
 #from .inventory import *
-from .inventory import Assets,Desktop,Keyboard,Laptop,LaptopCharger,LaptopStand,License,Monitor,Mouse,NetworkCables,NetworkSwitch,Os,Router,Printer,Server,Wifi,AssetManagement
+# from .inventory import Assets,Desktop,Keyboard,Laptop,LaptopCharger,LaptopStand,License,Monitor,Mouse,NetworkCables,NetworkSwitch,Os,Router,Printer,Server,Wifi

@@ -8,7 +8,6 @@ Create Date: 2026-03-07 11:34:25.037095
 from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import mysql
 
 revision: str = '5cbc12aaa66b'
 down_revision: Union[str, Sequence[str], None] = None

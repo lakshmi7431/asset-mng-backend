@@ -3,8 +3,7 @@ Email service for sending welcome emails with credentials.
 Minimal implementation - only sends welcome emails as per requirements.
 """
 import asyncio
-from typing import Dict, Any, Optional
-from pathlib import Path
+from typing import Optional
 import aiosmtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -13,7 +12,7 @@ import logging
 
 from app.core.config import settings
 
-logger = logging.getLogger(_name_)
+logger = logging.getLogger(__name__)
 
 
 class EmailService:

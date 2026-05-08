@@ -1,18 +1,10 @@
 import os
-from pathlib import Path
-import sys
-
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
 from models.base import Base
 from settings.db import engine
-import models
-
-PROJECT_ROOT = Path(__file__).resolve().parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from apps.users.routes import router as users_router
 from apps.organizations.routes import router as organizations_router

@@ -1,7 +1,7 @@
 from typing import Optional, List
-#from uuid import UUID
+
 from pydantic import BaseModel, EmailStr,field_serializer
-from datetime import datetime,date
+from datetime import datetime
 
 
 class RoleBase(BaseModel):
@@ -13,9 +13,9 @@ class RoleCreate(RoleBase):
     Schema for creating a role
     organization_id: Optional - if None, creates a global role (SuperAdmin only)
     """
-    #organization_id: Optional[str] = None
+
     organization_name: Optional[str] = None
-    # print(organization_id,"at rolecreate schema")
+
 
 class RoleUpdate(BaseModel):
     """
@@ -66,7 +66,7 @@ class UserBase(BaseModel):
 
     is_super_user: Optional[bool] = False
     is_active: Optional[bool] = True
-    # print("at userBase")
+
     model_config = {
         "from_attributes": True
     }
@@ -74,7 +74,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
-    # print("at user")    
+
 
 class UserUpdate(BaseModel):
     first_name: Optional[str] = None
@@ -84,7 +84,7 @@ class UserUpdate(BaseModel):
 
     role_name: Optional[str] = None
     organization_id: Optional[str] = None
-    #organization_name:Optional[str]=None
+
     is_super_user: Optional[bool] = None
     is_active: Optional[bool] = None
     
@@ -99,8 +99,8 @@ class UserRead(BaseModel):
     is_super_user: bool
     is_active: bool
 
-    # store just the role identifier; the nested RoleRead type would expect an object
-    # role_id: Optional[str] = None
+
+
     role_name: Optional[str] = None
     organization_id: Optional[str] = None
    
@@ -111,7 +111,7 @@ class UserRead(BaseModel):
     @field_serializer("created_at", "updated_at")
     def serialize_date(self, value):
         return value.date() if value else None  
-    #print(organization_id,"at userread schema")
+
     model_config = {
         "from_attributes": True
     }

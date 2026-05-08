@@ -1,5 +1,5 @@
 from typing import Optional, Union, Literal,List
-from pydantic import BaseModel, Field,BaseModel
+from pydantic import BaseModel
 import datetime
 from uuid import UUID
 from datetime import date
@@ -10,7 +10,7 @@ from pydantic.config import ConfigDict
 class UpdateBase(BaseModel):
     asset_id: int
     type: str
-#Common reusable Bases
+
 
 class BrandMixin(BaseModel):
     brand: str
@@ -33,7 +33,7 @@ class NetworkDeviceMixin(BaseModel):
     ports_count: int
     brand:str
 
-#Device Update
+
 
 class MouseUpdate(UpdateBase, BrandMixin, ConnectionMixin):
     type: Literal["mouse"]
@@ -111,7 +111,7 @@ class MonitorUpdate(UpdateBase):
 class OSUpdate(UpdateBase):
     type: Literal["os"]
     name: str
-    # asset_id:int
+
     license_type: str
     license_key: str
     installed_on: str
@@ -119,7 +119,7 @@ class OSUpdate(UpdateBase):
 
 class LicenseUpdate(UpdateBase):
     type: Literal["license"]
-    #license_id: int
+
     license_key: str
     software_name: str
     version: float
@@ -145,10 +145,6 @@ UpdateModel = Union[
     LicenseUpdate
 ]
 
-
-# ASSET MODELS
-
-
 class AssetBase(BaseModel):
     model_id: int
     serial_number: str
@@ -156,14 +152,8 @@ class AssetBase(BaseModel):
     warranty_expiry: date
     current_status: str
     asset_type: str
-    # asset_id:int
-    # model_id: int
-    # serial_number: Optional[str] = None
-    # purchase_date: Optional[datetime.date] = None
-    # warranty_expiry: Optional[datetime.date] = None
-    # current_status: str
-    org_name:str 
-    #organization_name: Optional[str] 
+    org_name: str
+
 
 
 class AssetUpdate(BaseModel):
@@ -190,11 +180,11 @@ class AssetOut(AssetBase):
         data.org_name = org_name
         data.organization_name = org_name
         return data
-        # class Config:
-        #    from_attributes = True
 
 
-# ASSET MANAGEMENT LOG
+
+
+
 
 
 class AssetManagementBase(BaseModel):

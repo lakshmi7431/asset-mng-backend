@@ -1,13 +1,10 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config,create_engine
+from sqlalchemy import create_engine
 from sqlalchemy import pool
 from settings.db import DATABASE_URL  
 from alembic import context
 from models.base import Base
-from models.users import User
-from models.organizations import Organization
-from models.roles import Role
 # import models
 
 

@@ -1,9 +1,11 @@
 from sqlalchemy import Column, String
 from sqlalchemy.orm import relationship
 from models.base import Base, BaseMixin
-from sqlalchemy.orm import DeclarativeBase, Mapped
-from typing import List
+from sqlalchemy.orm import  Mapped
+from typing import List, TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from models.inventory import Assets
 
 
 class Organization(Base, BaseMixin):

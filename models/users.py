@@ -1,13 +1,13 @@
-from sqlalchemy import Column, String, Boolean, ForeignKey,Integer
+from sqlalchemy import Column, String, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.mysql import BINARY
-#from sqlalchemy.dialects.postgresql import UUID
-import uuid 
-from .organizations import Organization
+
+    # from sqlalchemy.dialects.postgresql import uuid
+import uuid
+
 
 from models.base import Base, BaseMixin
 import enum
-from sqlalchemy.orm import declarative_base
+
 
 class UserRole(str, enum.Enum):
     SUPERADMIN = "superadmin"
@@ -25,15 +25,15 @@ class User(Base, BaseMixin):
     number = Column(String(10), unique=True, nullable=False)
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     password_hash = Column(String(250), nullable=False)
-    #print("at user table")
-    #role_id = Column(UUID(as_uuid=True), ForeignKey("roles.id", ondelete="SET NULL"))
-    #role_id = Column(String(50), ForeignKey("roles.name"))
+
+
+
     role_id = Column(String(36), ForeignKey("assetm.roles.id", ondelete="SET NULL"), nullable=True,name="fk_user_role")
     role = relationship("Role", backref="users")
     
 
-    #organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True)
-    #organization_id = Column(String(60), ForeignKey("organizations.name"))
+
+
     organization_id = Column(String(36), ForeignKey("assetm.organizations.id", ondelete="SET NULL"), nullable=True,name="fk_user_org")
     organization = relationship("Organization", back_populates="users", foreign_keys=[organization_id])
 

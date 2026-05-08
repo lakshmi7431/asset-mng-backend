@@ -100,9 +100,3 @@ def downgrade() -> None:
     op.drop_constraint(None, 'asset_management', schema='assetm', type_='foreignkey')
     op.drop_constraint(None, 'asset_management', schema='assetm', type_='foreignkey')
     # ### end Alembic commands ###
-
-def upgrade():
-    op.execute("ALTER TABLE users SET SCHEMA org;")
-
-def downgrade():
-    op.execute("ALTER TABLE org.users SET SCHEMA public;")

@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session,joinedload
+from sqlalchemy.orm import Session
 from models.inventory import AssetManagement
 from apps.users import exceptions as user_exceptions
 from exceptions.custom_exceptions import CustomException
@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from models.inventory import Assets
 from models.users import User
 from fastapi import HTTPException
-# CREATE
+
 async def create_asset_log(db: Session, data):
     obj = AssetManagement(**data.dict())
     db.add(obj)
@@ -15,19 +15,19 @@ async def create_asset_log(db: Session, data):
     return obj
 
 
-# GET ALL
+
 async def get_logs(db: Session):
     return db.query(AssetManagement).all()
 
 
-# GET ONE
+
 async def get_log(db: Session, log_id: int):
     return db.query(AssetManagement).filter(
         AssetManagement.log_id == log_id
     ).first()
 
 
-# UPDATE
+
 async def update_log(db: Session, log_id: int, data):
     obj = await get_log(db, log_id)
     if not obj:
@@ -39,13 +39,13 @@ async def update_log(db: Session, log_id: int, data):
     db.commit()
     db.refresh(obj)
     return obj
-#get asset
+
 def get_assets(db: Session, asset_id: int):
     asset = db.query(Assets).filter(Assets.asset_id == asset_id).first()
     if not asset:
         raise CustomException(*user_exceptions.ASSET_NOT_FOUND)
     return asset
-#ipdate the asset
+
 def update_asset(db: Session, asset_id: int, update_data):
 
     try:
@@ -70,13 +70,13 @@ async def get_user(db: Session, log_id: int):
 
 
 
-def get_users_with_assets(db: Session):
+
     
-    users = (
-        db.query(User)
-        .options(joinedload(User.assets)) 
-        .all()
-    )
+
+
+
+
+
    
 
 def assign_asset_to_user(db: Session, user_id: int, asset_id: int):

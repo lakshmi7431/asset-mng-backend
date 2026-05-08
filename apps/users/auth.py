@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from jose import jwt
 from settings.config import settings
+from fastapi import HTTPException
 
 def create_access_token(data: dict):
     
@@ -14,10 +15,10 @@ def create_access_token(data: dict):
 
 def decode_access_token(token: str):
     
-    
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         return payload
-    
-    except Exception:
-        return {}
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")

@@ -1,4 +1,3 @@
-import uuid
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -14,7 +13,7 @@ async def create_organization(db: Session, org_data: OrganizationCreate):
     try:
         existing_org = db.query(organizations.Organization).filter(
             organizations.Organization.name.ilike(org_data.name),
-            organizations.Organization.is_removed == False
+            organizations.Organization.is_removed.is_(False)
         ).first()
 
         if existing_org:
@@ -42,7 +41,7 @@ async def get_organization(db: Session, org_id: str):
     try:
         org = db.query(organizations.Organization).filter(
             organizations.Organization.id == org_id,
-            organizations.Organization.is_removed == False
+            organizations.Organization.is_removed.is_(False)
         ).first()
 
         if not org:
@@ -61,7 +60,7 @@ async def get_organizations(db: Session):
     """Get all organizations"""
     try:
         return db.query(organizations.Organization).filter(
-            organizations.Organization.is_removed == False
+            organizations.Organization.is_removed.is_(False)
         ).all()
 
     except SQLAlchemyError:

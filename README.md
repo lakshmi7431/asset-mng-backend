@@ -1,93 +1,314 @@
-# assets_management_backend
+# Asset Management Backend
 
+A production-ready backend API for managing organizations, users, assets, and inventory — built with **FastAPI**, **MySQL**, and **SQLAlchemy 2.0** using a modular and scalable architecture.
 
+---
 
-## Getting started
+## Overview
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The **Asset Management Backend** is a structured FastAPI application designed with separation of concerns and maintainability in mind.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+It includes:
 
-## Add your files
+- Modular app-based structure (`apps/`)
+- JWT authentication system
+- Role-based access control (SuperAdmin, Admin, Employee)
+- Multi-tenant organization support
+- MySQL integration with SQLAlchemy 2.0
+- Alembic migrations
+- Environment-based configuration
+- Centralized exception handling
+- 15+ asset type management
+- Bulk CSV asset import
+- Full audit logging per asset
+- Email login notifications via SMTP
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| FastAPI 0.120.4 | High-performance API framework |
+| Uvicorn 0.23.2 | ASGI server |
+| MySQL 8.0+ | Relational database |
+| SQLAlchemy 2.0.22 | ORM |
+| Alembic | Database migrations |
+| Pydantic v2 | Data validation |
+| python-jose | JWT authentication |
+| passlib + bcrypt | Password hashing |
+| Pandas + OpenPyXL | Bulk CSV processing |
+| FastAPI-Mail + Jinja2 | Email notifications |
+| python-dotenv / pydantic-settings | Environment management |
+
+---
+
+## Project Architecture
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/Sharikh068/assets_management_backend.git
-git branch -M main
-git push -uf origin main
+assets_management_backend/
+├── main.py                      # Application entry point
+├── alembic.ini                  # Alembic configuration
+├── requirements.txt
+├── .env
+├── .env.example                 # Environment variable template
+├── sample_assets_upload.csv     # Sample CSV for bulk import
+│
+├── apps/
+│   ├── users/                   # Auth, user CRUD, role management
+│   ├── organizations/           # Organization management
+│   └── inventory/               # Asset lifecycle management
+│
+├── models/                      # SQLAlchemy ORM models
+├── migrations/                  # Alembic migration versions
+├── settings/                    # App & DB configuration
+├── services/                    # Email service
+├── constants/                   # Enums & constants
+├── exceptions/                  # Custom exception handling
+└── utils/                       # Shared utilities & response schemas
 ```
 
-## Integrate with your tools
+### Architecture Pattern
 
-* [Set up project integrations](https://gitlab.com/Sharikh068/assets_management_backend/-/settings/integrations)
+- **Routes Layer** → Handles HTTP requests
+- **Services Layer** → Business logic
+- **Schemas Layer** → Pydantic validation
+- **Models Layer** → Database models
+- **Settings Layer** → Config & DB setup
 
-## Collaborate with your team
+---
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Getting Started
 
-## Test and Deploy
+### Clone Repository
 
-Use the built-in continuous integration in GitLab.
+```bash
+git clone <repository-url>
+cd assets_management_backend
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### macOS / Linux
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+**Create virtual environment**
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+python3 -m venv venv
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+**Activate**
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+source venv/bin/activate
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+**Install dependencies**
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-## License
-For open source projects, say how it is licensed.
+---
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Windows
+
+**Create virtual environment**
+
+```bash
+python -m venv venv
+```
+
+**Activate**
+
+```bash
+venv\Scripts\activate
+```
+
+**Install dependencies**
+
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+---
+
+## Environment Configuration
+
+Copy the example file and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+All available variables and their descriptions are documented inside `.env.example`.
+
+---
+
+## Database Setup (MySQL)
+
+Make sure MySQL 8.0+ is installed on your system.
+
+Download: https://dev.mysql.com/downloads/
+
+### Create Database Schema
+
+**Via terminal:**
+
+```bash
+mysql -u root -p -e "CREATE SCHEMA assetm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+**Or via MySQL prompt:**
+
+```sql
+mysql -u root -p
+CREATE SCHEMA assetm;
+```
+
+---
+
+## Database Migrations (Alembic)
+
+### Apply Existing Migrations
+
+```bash
+alembic upgrade head
+```
+
+### Create a New Migration
+
+```bash
+alembic revision --autogenerate -m "describe_your_change"
+```
+
+### Roll Back One Migration
+
+```bash
+alembic downgrade -1
+```
+
+### Check Current State
+
+```bash
+alembic current
+```
+
+---
+
+## Running the Application
+
+Make sure the virtual environment is activated and `.env` is configured.
+
+**Development**
+
+```bash
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+**Production**
+
+```bash
+uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
+```
+
+---
+
+## API Documentation
+
+After running the server:
+
+| Service | URL |
+|---|---|
+| Swagger UI | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+
+---
+
+## Authentication System
+
+The application uses:
+
+- JWT-based authentication
+- OAuth2 password flow
+- Password hashing with bcrypt
+- Secure token expiration control
+- Dependency-based route protection
+
+Authentication files located at:
+
+```
+apps/users/auth.py
+apps/users/security.py
+apps/users/dependencies.py
+```
+
+---
+
+## Role-Based Access Control
+
+Three roles are supported:
+
+- **SuperAdmin** — full access across all organizations and tenants
+- **Admin** — manages users, assets, and assignments within their own organization
+- **Employee** — views their own assigned assets only
+
+Roles are organization-scoped. The same role name can exist independently across different organizations. SuperAdmin access is also granted via the `is_super_user` flag on the user record.
+
+---
+
+## Bulk Asset Upload
+
+Assets can be imported in bulk using a CSV file. A ready-to-use sample is included in the project root: `sample_assets_upload.csv`
+
+Download a pre-formatted template for any asset type:
+
+```
+GET /api/assets/sample/{asset_type}
+```
+
+Required CSV columns:
+
+```
+model_id, serial_number, purchase_date, warranty_expiry, current_status
+```
+
+Optional column:
+
+```
+org_name   (assigns the asset to the named organization on import)
+```
+
+---
+
+## Error Handling
+
+Centralized exception handling is in:
+
+```
+exceptions/custom_exceptions.py
+```
+
+All endpoints return a consistent JSON response:
+
+```json
+{
+  "status": "success",
+  "message": "Human-readable message",
+  "data": {}
+}
+```
+
+---
+
+## Known Issues
+
+- `DATABASE_URL` is currently hardcoded in `settings/db.py` — update it to read from the environment variable before deploying to production
+- `alembic.ini` also contains a hardcoded database URL — update it for CI/CD pipelines
+- `psycopg2-binary` is listed in `requirements.txt` but the project uses MySQL — it can be safely removed
+- Email variables are commented out in `settings/config.py` — uncomment them when enabling email features
+- No automated test suite is currently included

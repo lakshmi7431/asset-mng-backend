@@ -1,15 +1,10 @@
-# -------------------------------- Python imports --------------------------
-import uuid
-from datetime import datetime
-from typing import Union, Any, List, TypeVar, Generic
-
-# -------------------------------- Pydantic imports -----------------------
-from pydantic import BaseModel
-
-# -------------------------------- constants imports -------------------------
 from constants.enums import StatusType
+from pydantic import BaseModel
+import uuid
+# from datetime import datetime
 
-# ---------------------------- Generic Type Variable -----------------------
+from typing import Union, List, TypeVar, Generic
+
 T = TypeVar("T") 
 
 # ---------------------------- Base Response Schema ------------------------

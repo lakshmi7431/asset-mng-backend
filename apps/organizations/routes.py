@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from uuid import UUID
 
 from settings.db import get_db
 
@@ -10,7 +9,7 @@ from apps.organizations.schemas import (
 from apps.organizations.services import (
     create_organization, get_organization, get_organizations, update_organization, delete_organization
 )
-from apps.users.dependencies import superadmin_only,admin_or_superadmin_required
+from apps.users.dependencies import superadmin_only
 
 from models.users import User
 from utils.schemas import BaseResponseSchema, BaseResponseListSchema
@@ -21,14 +20,15 @@ router = APIRouter(
     tags=["Organizations"]
 )
 
-# ------------------- ORGANIZATION ENDPOINTS -------------------
+
 
 @router.post("/", response_model=BaseResponseSchema[OrganizationRead], summary="Create Organization (SuperAdmin Only)")
 async def create_organization_endpoint(
     org_in: OrganizationCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(superadmin_only())
-):
+):  
+    print("at the get operation of organization")
     organization = await create_organization(db, org_in)
     return BaseResponseSchema(
         status=StatusType.SUCCESS,
